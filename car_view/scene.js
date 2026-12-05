@@ -9,6 +9,7 @@ const scene = get("station");
 const gauge = get("seek");
 const chart = get("history");
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const motionEnabled = () => !reducedMotion.matches || scene.dataset.motionOptIn === "true";
 const flowTracks = [];
 let shownEquipment = run;
 const hasPlate = run.plate !== "off";
@@ -60,7 +61,7 @@ function addFlowTrack(path, group, kind, spacing, phase = 0) {
 }
 
 function renderFlow(elapsed) {
-  if (reducedMotion.matches && scene.dataset.motionOptIn !== "true") return;
+  if (!motionEnabled()) return;
   for (const track of flowTracks) {
     const {length, points, angles, particles, speed, gap} = track;
     if (speed === 0) continue;
@@ -583,13 +584,15 @@ function renderTime(time) {
 }
 
 function setPlaying(active) {
-  playing = active;
-  scene.dataset.playing = String(active);
-  text("play-label", active ? "Pause" : "Play");
-  text("play-icon", active ? "❚❚" : "▶");
+  const canAnimate = motionEnabled();
+  playing = active && canAnimate;
+  scene.dataset.playing = String(playing);
+  get("motion-note").hidden = canAnimate;
+  text("play-label", playing ? "Pause" : "Play");
+  text("play-icon", playing ? "❚❚" : "▶");
   cancelAnimationFrame(frameId);
   lastTick = null;
-  if (active) frameId = requestAnimationFrame(tick);
+  if (playing) frameId = requestAnimationFrame(tick);
 }
 
 function tick(now) {
@@ -611,7 +614,7 @@ function seek(time) {
 
 get("play").addEventListener("click", () => {
   if (!playing) {
-    if (run.loop_preview && reducedMotion.matches) scene.dataset.motionOptIn = "true";
+    if (!motionEnabled()) scene.dataset.motionOptIn = "true";
     if (cursor === run.duration_s) renderTime(0);
   }
   setPlaying(!playing);
@@ -706,4 +709,4 @@ if (resumed) {
 }
 renderFlow(0);
 renderTime(resumed?.time ?? 0);
-setPlaying(resumed?.playing ?? (run.loop_preview && !reducedMotion.matches));
+setPlaying(resumed?.playing ?? run.loop_preview);

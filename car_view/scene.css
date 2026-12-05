@@ -197,6 +197,7 @@ h1 { font-size: 1.56rem; font-weight: 680; line-height: 1.22; }
   border: 1px solid #30444d;
   border-radius: 9px;
 }
+.motion-note { grid-column: 1 / -1; order: 2; color: var(--muted); font-size: .8rem; line-height: 1.4; }
 .transport { display: flex; gap: 6px; }
 button, select { font: inherit; color: var(--text); background: #24343e; border: 1px solid #47606b; border-radius: 6px; }
 button { cursor: pointer; min-height: 33px; padding: 5px 10px; font-size: .83rem; }

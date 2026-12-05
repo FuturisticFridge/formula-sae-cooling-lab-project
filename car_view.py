@@ -1,6 +1,5 @@
 """Wire the thermal solver's sampled history into the browser-based car view."""
 
-from functools import lru_cache
 from inspect import signature
 import json
 from math import isfinite
@@ -69,8 +68,8 @@ def car_view_data(params, result, battery=None, comparison=None):
     }
 
 
-@lru_cache(maxsize=1)
 def car_assets():
+    # Read the current assets on each run so a Cloud update can replace them in place.
     return (
         Template((ASSETS / "scene.html").read_text(encoding="utf-8")),
         (ASSETS / "scene.css").read_text(encoding="utf-8"),

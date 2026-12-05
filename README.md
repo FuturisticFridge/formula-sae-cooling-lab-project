@@ -15,7 +15,7 @@ Laboratory opens first. In the sidebar, drag **Coolant pump RPM** or **Radiator 
 
 Use **Heat transfer** above the car to show the modeled heat rates and directions. In **Accumulator**, the cooling plate arrow reverses when the sign changes, and its width scales with the heat rate up to 5 kW. Click a component or choose it under **Inspect** to highlight its connections and open an animated schematic close-up. The close-up and its readings follow playback, including live pump and fan speed changes. Choose **Loop overview** to return to the full-loop readings.
 
-Append `?preview=1` to the app URL to start playback automatically and repeat the run for a demonstration. **Pause** holds the preview on the current frame. With reduced motion enabled, press **Play** to start the animation.
+Append `?preview=1` to the app URL to start playback automatically and repeat the run for a demonstration. **Pause** holds the preview on the current frame. If your browser prefers reduced motion, both links start paused. Press **Play** to enable motion in the current view.
 
 ## Suggested demonstration
 
