@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pump and fan speeds</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --text: #31333f;
+      --accent: #e24646;
+      font: 14px/1.4 system-ui, sans-serif;
+    }
+    body { margin: 0; color: var(--text); }
+    .controls { display: grid; gap: 8px; padding: 2px 3px 3px; }
+    .slider { display: grid; gap: 2px; }
+    .label { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 8px; }
+    .value { font-weight: 600; font-variant-numeric: tabular-nums; }
+    input { display: block; width: 100%; height: 29px; margin: 0; accent-color: var(--accent); }
+    p { margin: 0; opacity: .78; font-size: .88rem; }
+  </style>
+</head>
+<body>
+  <div class="controls" id="controls">
+    <div class="slider">
+      <div class="label"><label for="pump-rpm">Coolant pump RPM</label><span id="pump-value" class="value" aria-hidden="true"></span></div>
+      <input id="pump-rpm" type="range" min="0" disabled>
+    </div>
+    <div class="slider">
+      <div class="label"><label for="fan-rpm">Radiator fan RPM</label><span id="fan-value" class="value" aria-hidden="true"></span></div>
+      <input id="fan-rpm" type="range" min="0" disabled>
+    </div>
+    <p>Motion follows the sliders. Temperatures recalculate on release.</p>
+  </div>
+  <script>
+    "use strict";
+
+    const controls = document.getElementById("controls");
+    const inputs = [document.getElementById("pump-rpm"), document.getElementById("fan-rpm")];
+    const labels = [document.getElementById("pump-value"), document.getElementById("fan-value")];
+    const steps = [50, 25];
+    const formatter = new Intl.NumberFormat("en-US", {maximumFractionDigits: 1});
+    let channel;
+    let confirmed;
+    let pending;
+    let pointerHeld = false;
+    let previousHeight;
+
+    const readSpeeds = () => inputs.map((input) => input.valueAsNumber);
+    const sameSpeeds = (first, second) => second && first.every((rpm, i) => rpm === second[i]);
+
+    function tellStreamlit(type, data) {
+      window.parent.postMessage({isStreamlitMessage: true, type, ...data}, window.location.origin);
+    }
+
+    function updateLabels() {
+      inputs.forEach((input, i) => {
+        const label = formatter.format(input.valueAsNumber);
+        labels[i].textContent = label;
+        input.setAttribute("aria-valuetext", `${label} RPM`);
+      });
+    }
+
+    function updateHeight() {
+      const height = Math.ceil(controls.getBoundingClientRect().height);
+      if (height === previousHeight) return;
+      previousHeight = height;
+      tellStreamlit("streamlit:setFrameHeight", {height});
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.source !== window.parent || event.origin !== window.location.origin || event.data?.type !== "streamlit:render") return;
+      const {args, disabled, theme} = event.data;
+      if (!channel && "BroadcastChannel" in window) {
+        try {
+          channel = new BroadcastChannel(args.channel);
+          channel.addEventListener("message", ({data}) => {
+            if (data?.request === "current-speeds" && confirmed) channel.postMessage({speeds: readSpeeds()});
+          });
+        } catch (error) {
+          if (error.name !== "SecurityError") throw error;
+        }
+      }
+      if (theme) {
+        document.documentElement.style.setProperty("--text", theme.textColor);
+        document.documentElement.style.setProperty("--accent", theme.primaryColor);
+        document.documentElement.style.colorScheme = theme.base;
+      }
+      confirmed = args.speeds;
+      if (sameSpeeds(confirmed, pending)) pending = null;
+      if (!pointerHeld && !pending) {
+        inputs.forEach((input, i) => {
+          input.max = args.limits[i];
+          // Optimized and imported RPMs may fall between the usual slider steps.
+          input.step = confirmed[i] % steps[i] || args.limits[i] % steps[i] ? "any" : steps[i];
+          input.value = confirmed[i];
+        });
+        updateLabels();
+      }
+      inputs.forEach((input) => { input.disabled = Boolean(disabled); });
+      updateHeight();
+    });
+
+    for (const input of inputs) {
+      input.addEventListener("pointerdown", () => { pointerHeld = true; });
+      input.addEventListener("input", () => {
+        updateLabels();
+        channel?.postMessage({speeds: readSpeeds()});
+      });
+      input.addEventListener("change", () => {
+        const speeds = readSpeeds();
+        if (sameSpeeds(speeds, pending || confirmed)) return;
+        pending = speeds;
+        channel?.postMessage({speeds, commit: true});
+        tellStreamlit("streamlit:setComponentValue", {value: speeds, dataType: "json"});
+      });
+    }
+
+    for (const event of ["pointerup", "pointercancel", "blur"]) {
+      window.addEventListener(event, () => { pointerHeld = false; });
+    }
+    tellStreamlit("streamlit:componentReady", {apiVersion: 1});
+    new ResizeObserver(updateHeight).observe(controls);
+  </script>
+</body>
+</html>

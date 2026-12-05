@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formula SAE cooling circuit</title>
+  <style>$css</style>
+</head>
+<body>
+  <main class="station" id="station">
+    <header class="station-header">
+      <div>
+        <h1>Cooling circuit</h1>
+        <p id="route" class="route"></p>
+      </div>
+      <div class="badges">
+        <span class="chip" id="configuration"></span>
+        <span class="chip warning" id="warning" hidden></span>
+      </div>
+    </header>
+
+    <div class="timebar" role="group" aria-label="Simulation playback">
+      <div class="transport">
+        <button class="play" id="play" type="button"><span id="play-icon" aria-hidden="true">▶</span><span id="play-label">Play</span></button>
+        <button id="reset" type="button">Reset</button>
+      </div>
+      <div class="seek">
+        <label for="seek" class="sr-only">Simulation time</label>
+        <input id="seek" type="range" min="0" step="any" value="0">
+        <output id="clock" for="seek"></output>
+      </div>
+      <label class="rate">Playback speed
+        <select id="speed"><option value="15">15×</option><option value="60" selected>60×</option><option value="180">180×</option></select>
+      </label>
+    </div>
+
+    <div class="scene-grid">
+      <figure class="schematic">
+        <div class="diagram-toolbar">
+          <button class="heat-toggle" id="toggle-heat" type="button" aria-pressed="true" aria-controls="heat-arrows heat-summary">
+            <span class="heat-key-icon" aria-hidden="true">➜</span> Heat transfer
+          </button>
+          <div class="inspect-picker">
+            <label for="inspect-component">Inspect</label>
+            <select id="inspect-component" aria-controls="component-detail">
+              <option value="">Loop overview</option>
+            </select>
+          </div>
+        </div>
+        <div class="diagram-canvas">
+        <svg class="car" viewBox="0 0 800 348" role="img" aria-labelledby="car-title car-desc">
+          <title id="car-title">Top-down cutaway of a Formula SAE electric car</title>
+          <desc id="car-desc">Rolling tires illustrate vehicle motion. Coolant pulses circulate through the pump, motor jacket and radiator. Air streaks cross the radiator and fan. Heat-transfer rates appear below the car. In accumulator mode, an amber arrow shows heat direction at the proposed cooling plate.</desc>
+          <defs>
+            <linearGradient id="body-paint" x1="0" x2=".26" y1="0" y2="1">
+              <stop stop-color="#355361"/><stop offset=".55" stop-color="#1a303b"/><stop offset="1" stop-color="#13252d"/>
+            </linearGradient>
+            <linearGradient id="pod-paint" x1="0" x2=".16" y1="0" y2="1">
+              <stop stop-color="#274651"/><stop offset="1" stop-color="#18303a"/>
+            </linearGradient>
+            <linearGradient id="tire-paint" x1="0" x2="0" y1="0" y2="1">
+              <stop stop-color="#1b282e"/><stop offset=".48" stop-color="#2e4148"/><stop offset="1" stop-color="#131d24"/>
+            </linearGradient>
+            <linearGradient id="wing-paint">
+              <stop stop-color="#3c5965"/><stop offset=".4" stop-color="#233946"/><stop offset="1" stop-color="#14252e"/>
+            </linearGradient>
+            <radialGradient id="floor-glow">
+              <stop stop-color="#213a46" stop-opacity=".8"/><stop offset="1" stop-color="#0d171f" stop-opacity="0"/>
+            </radialGradient>
+            <pattern id="fin-pattern" width="5" height="6" patternUnits="userSpaceOnUse">
+              <path d="M1 0v6m1-3h3" fill="none" stroke="#7ba2aa" stroke-opacity=".60"/>
+            </pattern>
+            <pattern id="floor-grid" width="32" height="32" patternUnits="userSpaceOnUse">
+              <path d="M32 0H0V32" fill="none" stroke="#263c46" stroke-width="1"/>
+            </pattern>
+            <g id="wheel-body">
+              <rect width="77" height="55" rx="10" fill="url(#tire-paint)" stroke="#55717b" stroke-width="1.2"/>
+              <rect x="5" y="8" width="67" height="39" rx="7" fill="#13252d" stroke="#58717c"/>
+              <path d="M13 5h51m-50 45h49" stroke="#74858f" opacity=".54"/>
+            </g>
+            <clipPath id="wheel-window"><rect x="5" y="8" width="67" height="39" rx="7"/></clipPath>
+            <pattern id="tread-pattern" width="20" height="55" patternUnits="userSpaceOnUse">
+              <path d="M-1 9L8 22l7 5-7 5-9 14h6l8-11 7-5v-6l-7-5L5 9Z" fill="#54717a"/>
+              <path d="M1 9l9 13 7 5-7 5-9 14" fill="none" stroke="#93a9ae" stroke-width="1.2" opacity=".84"/>
+              <path d="M0 26h20m-20 3h20" stroke="#16282f" stroke-width=".9"/>
+            </pattern>
+            <g id="wheel-tread">
+              <rect x="0" y="8" width="100" height="39" fill="url(#tread-pattern)"/>
+            </g>
+            <path id="fan-blade" d="M498 146q-8-5-4-17 12-2 13 7-4 0-9 10Z"/>
+            <path id="pump-vane" d="M395 241c-4.8-.2-8.2-5.1-6.2-9.5 4.4-1.4 8.8 1.6 7.7 4.8-2.1-.4-2.9 1.4-1.5 4.7Z"/>
+            <marker id="heat-tip" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+              <path d="M0 0l11 6-11 6 2-6z" fill="#ffc483"/>
+            </marker>
+          </defs>
+
+          <rect x="0" y="0" width="800" height="348" rx="12" fill="#0d171f"/>
+          <rect x="0" y="0" width="800" height="348" rx="12" fill="url(#floor-grid)" opacity=".38"/>
+          <ellipse cx="430" cy="180" rx="380" ry="154" fill="url(#floor-glow)"/>
+          <path d="M37 185H771" stroke="#58707a" stroke-opacity=".25" stroke-dasharray="5 8"/>
+          <path class="track-motion" d="M152 45H646M158 327H648" aria-hidden="true"/>
+          <path d="M36 28h15m-15 0v12m728-12h-15m15 0v12M36 318v-12m0 12h15m713 0v-12m0 12h-15" fill="none" stroke="#587681" stroke-opacity=".6"/>
+          <text class="svg-small" x="53" y="46">FRONT</text>
+          <path d="M51 57h34m-34 0 6-4m-6 4 6 4" class="leader"/>
+          <text class="svg-small" text-anchor="end" x="747" y="46">REAR</text>
+
+          <g class="vehicle">
+            <path d="M93 107H148L233 139 295 116 339 107 410 103 628 110 668 121 720 100V272L664 254 625 272 383 277 266 254 217 229 145 267H93Z" fill="#060d12" opacity=".76" transform="translate(4 9)"/>
+            <g fill="none" stroke="#81919a" stroke-width="5" stroke-linejoin="round">
+              <path d="M168 101 234 153 216 161 168 111m0 171 67-58-19-12-48 59"/>
+              <path d="m664 102-54 46 38 9 35-43m-19 167-59-49 41-11 35 48"/>
+            </g>
+            <g class="wheel" transform="translate(126 68)">
+              <use href="#wheel-body"/>
+              <g clip-path="url(#wheel-window)"><use class="tire-tread" href="#wheel-tread"/></g>
+            </g>
+            <g class="wheel" transform="translate(126 249)">
+              <use href="#wheel-body"/>
+              <g clip-path="url(#wheel-window)"><use class="tire-tread" href="#wheel-tread"/></g>
+            </g>
+            <g class="wheel" transform="translate(640 62)">
+              <use href="#wheel-body"/>
+              <g clip-path="url(#wheel-window)"><use class="tire-tread" href="#wheel-tread"/></g>
+            </g>
+            <g class="wheel" transform="translate(640 255)">
+              <use href="#wheel-body"/>
+              <g clip-path="url(#wheel-window)"><use class="tire-tread" href="#wheel-tread"/></g>
+            </g>
+            <path d="M62 121 112 118 139 134V237L112 253 62 250 70 230V142Z" fill="url(#wing-paint)" stroke="#5b7680" stroke-width="1.5"/>
+            <path d="M73 128h32l17 8v102l-17 8H73m14-115v110" fill="none" stroke="#668e98" opacity=".72"/>
+            <path d="M55 120h8v132h-8zm54-3 38 9v7l-38-6zm0 130 38-9v7l-38 10z" fill="#92bcbb" opacity=".73"/>
+            <path d="M698 104H745L756 117V254L746 267H698L709 239V131Z" fill="url(#wing-paint)" stroke="#6b8791" stroke-width="1.6"/>
+            <path d="M727 110v151m11-149v147m-29-128h47m-47 108h47" stroke="#63838b" opacity=".8"/>
+            <path d="M739 103h16v7h-16zm0 157h16v8h-16z" fill="#91bcba"/>
+            <path d="M233 149 286 134 318 117 377 104 617 106 654 121 698 147 717 165V205L696 226 658 250 620 268 394 274 320 254 290 237 237 218 151 211 107 192V176l45-20Z" fill="url(#body-paint)" stroke="#7c99a1" stroke-width="2"/>
+            <path d="M286 147 322 121 384 110 600 112 654 125 669 143 648 160 435 171 381 154 320 168Z" fill="url(#pod-paint)" stroke="#4e6c78"/>
+            <path d="m297 218 86 6 46-37 163-16 56 30 20 31-47 32-219 5-81-17Z" fill="url(#pod-paint)" stroke="#4c6d77"/>
+            <path d="M117 190 171 202 242 207 290 219m31 33 53 15 25 2 202-3 53-19" fill="none" stroke="#9ac3c2" stroke-opacity=".56" stroke-width="3"/>
+            <path d="m115 176 57-14 61-5 49-11m386 4 34 21v29l-34 23" fill="none" stroke="#a8c9c9" stroke-opacity=".49" stroke-width="2"/>
+            <path d="M184 182 234 166 263 153 306 151 327 166 339 189 328 218 306 233 262 229 231 210 184 192Z" fill="#20343c" stroke="#567179"/>
+            <path d="M257 171Q284 146 310 166L322 188 308 216 282 217 256 199Z" fill="#0d171e" stroke="#7e9aa2" stroke-width="1.5"/>
+            <path d="M273 184q6-14 20-13 11 3 10 17-2 17-14 17-12-3-16-21Z" fill="#435f67" stroke="#94a8a8"/>
+            <path d="M277 181q8-6 19-5l-2 5-15 5Z" fill="#8fd8cf" opacity=".77"/>
+            <path d="M314 176q10 14-1 29" fill="none" stroke="#9bb4b8" stroke-width="3"/>
+            <path d="m169 173 29-4 20 14-19 15-30-4-12-10Z" fill="#c3ded8" opacity=".87"/>
+            <path d="m180 178 9-1 6 6-7 8-9-1-4-6Z" fill="#25434b"/>
+          </g>
+
+          <g id="air-in" class="air intake" fill="none" aria-hidden="true">
+            <path d="M324 129c25 0 40-6 63-6H433"/>
+            <path d="M317 146H433"/>
+            <path d="M324 163c25 0 40 6 63 6H433"/>
+            <path class="signal" d="M347 146l8 0m-6-4 6 4-6 4m26-4h13m-6-4 6 4-6 4"/>
+          </g>
+          <g id="air-exit" class="air exhaust" fill="none" aria-hidden="true">
+            <path d="M515 123h33c25 0 42 0 63-11"/>
+            <path d="M520 146h87"/>
+            <path d="M515 169h23c17 0 27 3 36 10"/>
+            <path class="signal" d="M547 146h17m-6-4 6 4-6 4m16-4h17m-6-4 6 4-6 4"/>
+          </g>
+          <g id="pipes" aria-hidden="true"></g>
+
+          <g class="equipment">
+            <rect class="component-shell" x="432" y="116" width="51" height="60" rx="5"/>
+            <rect x="437" y="121" width="41" height="50" rx="2" fill="url(#fin-pattern)"/>
+            <path d="M434 128h47m-47 36h47" stroke="#89acb5" stroke-opacity=".78" stroke-width="2"/>
+            <circle class="component-shell" cx="498" cy="146" r="22"/>
+            <circle cx="498" cy="146" r="18" fill="#223a44" stroke="#648995"/>
+            <g id="fan-rotor" class="fan-rotor" fill="#aaddd4">
+              <use href="#fan-blade"/><use href="#fan-blade" transform="rotate(90 498 146)"/>
+              <use href="#fan-blade" transform="rotate(180 498 146)"/><use href="#fan-blade" transform="rotate(270 498 146)"/>
+            </g>
+            <circle cx="498" cy="146" r="4" fill="#a6cece"/>
+
+            <rect class="component-shell" x="314" y="225" width="55" height="31" rx="7"/>
+            <rect id="reservoir-temp" class="thermo" x="319" y="233" width="43" height="17" rx="4"/>
+            <path d="M321 241q6-4 12 0t12 0t12 0m-34-16v-4h10v4" fill="none" stroke="#a0c6ce" stroke-opacity=".75"/>
+            <circle id="pump-shell" class="component-shell" cx="395" cy="241" r="17"/>
+            <circle id="pump-rim" cx="395" cy="241" r="12.7" fill="#1c373d" stroke="#6d9b99" stroke-width=".9"/>
+            <g id="pump-rotor" class="pump-rotor" fill="#99ecda">
+              <use href="#pump-vane"/><use href="#pump-vane" transform="rotate(90 395 241)"/>
+              <use href="#pump-vane" transform="rotate(180 395 241)"/><use href="#pump-vane" transform="rotate(270 395 241)"/>
+            </g>
+            <circle cx="395" cy="241" r="2.5" fill="#cdf7e9"/>
+
+            <rect id="motor-glow" x="578" y="153" width="96" height="84" rx="25" fill="#f29c68" opacity="0"/>
+            <path class="component-shell" d="M584 183l8-11h9l5-8h43l8 8h8l6 10v28l-8 8h-9l-5 7h-43l-7-7h-8l-7-9Z"/>
+            <rect id="motor-temp" class="thermo" x="597" y="176" width="62" height="37" rx="6"/>
+            <path d="M603 185h48m-48 7h48m-48 7h48m-48 7h48" stroke="#b5d0d2" stroke-opacity=".5"/>
+            <path d="M629 188l-7 9h6l-3 8 9-11h-6Z" fill="#d8eeec"/>
+
+            <g id="battery-parts">
+              <rect id="housing-temp" class="component-shell" x="472" y="199" width="81" height="39" rx="5"/>
+              <rect id="battery-temp" class="thermo" x="477" y="204" width="71" height="29" rx="3"/>
+              <path d="M486 208v21m10-21v21m10-21v21m11-21v21m10-21v21m10-21v21" stroke="#c8dedf" stroke-opacity=".55"/>
+              <g id="plate-parts" class="svg-hidden">
+                <rect id="plate-temp" class="component-shell" x="477" y="246" width="73" height="15" rx="5"/>
+                <path d="M483 253h9l5-3h8l5 6h8l5-6h8l5 3h8" fill="none" stroke="#d1e3e5" stroke-opacity=".72"/>
+              </g>
+            </g>
+          </g>
+
+          <g id="heat-arrows" aria-hidden="true">
+            <path id="plate-heat-arrow" class="heat-arrow svg-hidden" marker-end="url(#heat-tip)"/>
+          </g>
+
+          <g class="callouts" aria-hidden="true">
+            <path class="leader" d="M458 116V87l-12-9h-51m104 47V97l20-19h39"/>
+            <text x="393" y="73" text-anchor="middle">Radiator</text>
+            <text x="557" y="73" text-anchor="end">Fan</text>
+            <text class="svg-small" x="336" y="117">AIR IN</text>
+            <path class="leader" d="M312 251l-18 20h-38m139-13v25l-12 10h-23m152-55v54m124-66v61l16 10h19"/>
+            <text x="253" y="289">Reservoir</text><text x="356" y="311">Pump</text>
+            <text x="512" y="310" text-anchor="middle">Accumulator</text>
+            <text x="672" y="315" text-anchor="end">Motor jacket</text>
+          </g>
+        </svg>
+        <button class="component-hotspot" type="button" data-component="radiator" aria-label="Inspect radiator" title="Inspect radiator" aria-pressed="false" aria-controls="component-detail" style="--x:54%;--y:33.3%;--w:6.2%;--h:17.3%"></button>
+        <button class="component-hotspot round" type="button" data-component="fan" aria-label="Inspect fan" title="Inspect fan" aria-pressed="false" aria-controls="component-detail" style="--x:60.3%;--y:35.6%;--w:4.85%;--h:12.7%"></button>
+        <button class="component-hotspot" type="button" data-component="reservoir" aria-label="Inspect reservoir" title="Inspect reservoir" aria-pressed="false" aria-controls="component-detail" style="--x:39.2%;--y:64.6%;--w:7%;--h:9%"></button>
+        <button class="component-hotspot round" type="button" data-component="pump" aria-label="Inspect pump" title="Inspect pump" aria-pressed="false" aria-controls="component-detail" style="--x:47.1%;--y:64.2%;--w:4.45%;--h:10.3%"></button>
+        <button class="component-hotspot" type="button" data-component="motor" aria-label="Inspect motor jacket" title="Inspect motor jacket" aria-pressed="false" aria-controls="component-detail" style="--x:73.1%;--y:47.1%;--w:10.8%;--h:17.5%"></button>
+        <button class="component-hotspot" type="button" data-component="battery" aria-label="Inspect accumulator" title="Inspect accumulator" aria-pressed="false" aria-controls="component-detail" style="--x:59%;--y:57.1%;--w:10.2%;--h:11.4%" hidden></button>
+        <button class="component-hotspot" type="button" data-component="plate" aria-label="Inspect cooling plate" title="Inspect cooling plate" aria-pressed="false" aria-controls="component-detail" style="--x:59.6%;--y:70.2%;--w:9.25%;--h:5.25%" hidden></button>
+        </div>
+
+        <figcaption class="diagram-key">
+          <div class="signal-key"><span class="line-key coolant-key"></span> Coolant <span class="line-key air-key"></span> Airflow</div>
+          <div class="temperature-key" aria-label="Component and coolant color scale, 0 to 115 degrees Celsius">
+            <span>0 °C</span><span class="gradient"></span><span>115+ °C</span>
+          </div>
+          <span class="schematic-note" id="diagram-note">Wheel motion is illustrative. Flow speeds are relative.</span>
+          <div class="heat-summary" id="heat-summary">
+            <dl class="heat-rates" aria-label="Heat transfer rates">
+              <div><dt>Motor jacket</dt><dd id="jacket-heat-rate"></dd></div>
+              <div><dt>Radiator</dt><dd id="radiator-heat-rate"></dd></div>
+              <div id="plate-heat-reading" hidden><dt>Cooling plate</dt><dd id="plate-heat-rate"></dd></div>
+            </dl>
+            <p id="plate-heat-scale" hidden>Plate arrow width scales with heat rate up to 5 kW.</p>
+          </div>
+        </figcaption>
+      </figure>
+
+      <aside class="readings">
+        <section id="loop-overview" aria-label="Live cooling telemetry">
+        <div class="lead-reading">
+          <span class="reading-label">Motor average</span>
+          <strong id="motor" class="reading-big"></strong>
+          <span id="motor-heat" class="detail"></span>
+        </div>
+        <dl class="support-readings">
+          <div><dt>Coolant circulation</dt><dd id="circulation"></dd><dd class="detail" id="coolant"></dd></div>
+          <div><dt>Radiator heat transfer</dt><dd id="radiator"></dd><dd class="detail" id="radiator-ports"></dd></div>
+          <div><dt>Captured airflow</dt><dd id="airflow"></dd><dd class="detail" id="air-split"></dd></div>
+          <div><dt>Pump + fan power</dt><dd id="aux-power"></dd><dd class="detail" id="aux-detail"></dd></div>
+          <div id="battery-reading" hidden><dt>Battery / housing</dt><dd id="battery"></dd><dd class="detail" id="plate"></dd></div>
+        </dl>
+        </section>
+        <section id="component-detail" aria-labelledby="component-title" hidden>
+          <h2 id="component-title"></h2>
+          $component_views
+          <dl class="inspector-readings" id="component-readings"></dl>
+        </section>
+      </aside>
+    </div>
+
+    <div class="settings" id="settings"></div>
+
+    <section class="timeline" aria-labelledby="history-title">
+      <div class="history-header">
+        <h2 id="history-title">Temperature history</h2>
+        <ul id="legend" class="history-legend" aria-label="Temperature series"></ul>
+      </div>
+      <svg id="history" role="img" aria-label="Temperature in degrees Celsius over simulation time in minutes"></svg>
+    </section>
+    <noscript><p>Enable JavaScript to operate the cooling diagram and playback.</p></noscript>
+  </main>
+  <script id="run-data" type="application/json">$payload</script>
+  <script>$javascript</script>
+</body>
+</html>

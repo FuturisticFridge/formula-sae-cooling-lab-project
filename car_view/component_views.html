@@ -1,0 +1,134 @@
+<svg id="component-closeup" class="component-closeup" viewBox="0 0 320 192" role="img" aria-labelledby="closeup-title closeup-description">
+  <title id="closeup-title"></title>
+  <desc id="closeup-description"></desc>
+  <defs>
+    <linearGradient id="detail-metal" x2="0" y2="1">
+      <stop stop-color="#345160"/><stop offset=".54" stop-color="#203540"/><stop offset="1" stop-color="#172832"/>
+    </linearGradient>
+    <radialGradient id="detail-light">
+      <stop stop-color="#294654" stop-opacity=".71"/><stop offset="1" stop-color="#0d171e" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="detail-grid" width="20" height="20" patternUnits="userSpaceOnUse">
+      <path d="M20 0H0v20" fill="none" stroke="#304854" stroke-opacity=".43"/>
+    </pattern>
+    <pattern id="detail-fins" width="8" height="9" patternUnits="userSpaceOnUse">
+      <path d="M1 0v9m3-9v9m-2-5h5" fill="none" stroke="#91adb6" stroke-opacity=".53"/>
+    </pattern>
+    <marker id="detail-heat-tip" viewBox="0 0 12 12" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="10" refY="6" orient="auto-start-reverse">
+      <path d="M0 0 12 6 0 12 2 6Z" fill="#ffc483"/>
+    </marker>
+    <path id="detail-radiator-loop" d="M96 23V52H224M96 52v91m16-91v91m16-91v91m16-91v91m16-91v91m16-91v91m16-91v91m16-91v91m16-91v91M96 143H224v26"/>
+    <path id="detail-radiator-air" d="M22 69H295M22 99H295M22 131H295"/>
+    <path id="detail-fan-air" d="M24 64h65m134 0h72M24 91h63m136 0h73M24 119h65m134 0h72"/>
+    <path id="detail-fan-blade" d="M156 91c-9-6-18-18-16-34 3-10 16-14 27-8q6 3 10 10c-11 1-17 12-21 32Z"/>
+    <path id="detail-reservoir-loop" d="M24 67H88q20 0 23 19c6 30 40 39 62 23 15-11 33-10 42 4q8 15 27 15h55"/>
+    <path id="detail-pump-loop" d="M22 107h93q17 0 17-13c0-24 22-42 49-42h113"/>
+    <path id="detail-pump-vane" d="M132 98c-11 0-22-11-20-24 5-3 17-2 24 5 4 4 4 9 1 13-1-4-5-2-5 6Z"/>
+    <path id="detail-jacket-loop" d="M23 145h182q43 0 43-37V76q0-38-36-38H113q-36 0-36 36v22q0 32 31 32h102q19 0 19-19V78q0-20-20-20h-91q-22 0-22 22h199"/>
+    <path id="detail-plate-loop" d="M24 75H226q17 0 17 12t-17 12H99q-16 0-16 12t16 12h197"/>
+  </defs>
+
+  <rect width="320" height="192" fill="#0d171e"/>
+  <rect width="320" height="192" fill="url(#detail-grid)"/>
+  <ellipse cx="160" cy="96" rx="158" ry="99" fill="url(#detail-light)"/>
+  <path class="detail-guide" d="M15 30V17h13m264 0h13v13M15 162v13h13m264 0h13v-13"/>
+
+  <g data-closeup="radiator" data-description="Coolant flows through the finned core as air crosses it. Amber tracks heat transfer between the radiator and air." class="svg-hidden">
+    <defs>
+      <linearGradient id="detail-radiator-tint" gradientUnits="userSpaceOnUse" x1="96" y1="32" x2="225" y2="170">
+        <stop data-temperature="radiator_in_c"/><stop offset="1" data-temperature="radiator_out_c"/>
+      </linearGradient>
+    </defs>
+    <rect class="detail-shell" x="73" y="40" width="174" height="116" rx="11"/>
+    <rect x="81" y="49" width="158" height="97" rx="6" fill="url(#detail-fins)"/>
+    <path class="detail-guide" d="M81 48h157M81 148h157"/>
+    <use href="#detail-radiator-loop" class="detail-channel" style="--detail-tint:url(#detail-radiator-tint)"/>
+    <use href="#detail-radiator-loop" class="detail-water"/>
+    <use href="#detail-radiator-air" class="detail-air"/>
+    <g data-closeup-heat="radiator_w" data-direction="none" class="detail-heat">
+      <path class="detail-heat-track" d="M229 101h61"/>
+      <path class="detail-heat-pulse" d="M229 101h61"/>
+    </g>
+    <text x="112" y="29">Inlet</text><text x="172" y="171">Outlet</text><text x="29" y="152">Air</text>
+  </g>
+
+  <g data-closeup="fan" data-description="The fan blades spin according to fan RPM. Side streaks show captured airflow, including ram air." class="svg-hidden">
+    <use href="#detail-fan-air" class="detail-air"/>
+    <rect class="detail-shell" x="94" y="28" width="124" height="126" rx="23"/>
+    <circle cx="156" cy="91" r="53" fill="#101d25" stroke="#819ea8" stroke-width="1.5"/>
+    <circle cx="156" cy="91" r="47" fill="#243d48" stroke="#537680" stroke-dasharray="3 5"/>
+    <path class="detail-guide" d="M104 43h12m80 0h12m-104 96h12m80 0h12"/>
+    <g class="detail-fan-rotor" fill="#9bded3" stroke="#d4f5eb" stroke-width=".65">
+      <use href="#detail-fan-blade"/><use href="#detail-fan-blade" transform="rotate(90 156 91)"/>
+      <use href="#detail-fan-blade" transform="rotate(180 156 91)"/><use href="#detail-fan-blade" transform="rotate(270 156 91)"/>
+      <circle cx="156" cy="91" r="11" fill="#426770"/><circle cx="156" cy="91" r="4" fill="#cdf7ea"/>
+    </g>
+    <text x="164" y="174" text-anchor="middle">Captured airflow</text>
+  </g>
+
+  <g data-closeup="reservoir" data-description="Return coolant circulates through the mixed reservoir toward its supply port. The liquid tint follows the coolant temperature." class="svg-hidden">
+    <path class="detail-shell" d="M91 46h139q14 0 14 14v77q0 17-17 17H95q-16 0-16-16V57q0-11 12-11Z"/>
+    <path d="M86 89q18-9 37-3t38 0q18-7 39-1t37-1v51q0 12-13 12H99q-13 0-13-13Z" data-temperature="coolant_c" opacity=".55"/>
+    <path class="detail-guide" d="M104 46V33h30v13m-7-11h5m77 30h14m-7 16h7m-14 16h14m-7 16h7m-14 16h14"/>
+    <use href="#detail-reservoir-loop" class="detail-channel" data-temperature="coolant_c"/>
+    <use href="#detail-reservoir-loop" class="detail-water"/>
+    <path d="M88 89q17-7 35-3t38 0q20-7 39-1t37-1" fill="none" stroke="#e3ffff" stroke-opacity=".56"/>
+    <text x="25" y="54">Return</text><text x="247" y="148">Supply</text>
+  </g>
+
+  <g data-closeup="pump" data-description="The pump impeller spins with pump RPM and drives moving coolant through the volute from the inlet to the outlet." class="svg-hidden">
+    <path class="detail-shell" d="M75 97q0-52 55-55h101v24h-32q-12 0-18 14a53 53 0 1 1-106 17Z"/>
+    <use href="#detail-pump-loop" class="detail-channel" data-temperature="pump_out_c"/>
+    <use href="#detail-pump-loop" class="detail-water"/>
+    <circle cx="132" cy="98" r="43" fill="#152730" stroke="#7999a5" stroke-width="1.5"/>
+    <circle cx="132" cy="98" r="35" fill="#244751" stroke="#5c9c9b" stroke-dasharray="5 3"/>
+    <g class="detail-pump-rotor" fill="#91e4d4" stroke="#d5fff0" stroke-width=".65">
+      <use href="#detail-pump-vane"/><use href="#detail-pump-vane" transform="rotate(72 132 98)"/>
+      <use href="#detail-pump-vane" transform="rotate(144 132 98)"/><use href="#detail-pump-vane" transform="rotate(216 132 98)"/>
+      <use href="#detail-pump-vane" transform="rotate(288 132 98)"/>
+      <circle cx="132" cy="98" r="8" fill="#558b92"/><circle cx="132" cy="98" r="3" fill="#dbfff1"/>
+    </g>
+    <text x="25" y="131">Inlet</text><text x="247" y="39">Outlet</text>
+  </g>
+
+  <g data-closeup="motor" data-description="Coolant circulates around the motor jacket. The motor tint follows the modeled average temperature and amber shows the direction of jacket heat transfer." class="svg-hidden">
+    <rect class="detail-shell" x="90" y="48" width="150" height="94" rx="28"/>
+    <rect x="110" y="66" width="107" height="59" rx="17" data-temperature="motor_c" opacity=".77"/>
+    <path d="M122 76v39m13-43v47m13-47v47m13-47v47m13-47v47m13-47v47m13-43v39" fill="none" stroke="#fff1d7" stroke-opacity=".60" stroke-width="2"/>
+    <use href="#detail-jacket-loop" class="detail-channel" data-temperature="motor_out_c"/>
+    <use href="#detail-jacket-loop" class="detail-water"/>
+    <g data-closeup-heat="jacket_w" data-direction="none" class="detail-heat">
+      <path class="detail-heat-track" d="M135 98V55m54 54v24"/>
+      <path class="detail-heat-pulse" d="M135 98V55m54 54v24"/>
+    </g>
+    <text x="29" y="168">Inlet</text><text x="249" y="68">Outlet</text>
+  </g>
+
+  <g data-closeup="battery" data-description="The module and housing tints follow their modeled temperatures. Amber indicates heat transfer between the battery modules and housing." class="svg-hidden">
+    <rect class="detail-shell" x="43" y="36" width="234" height="118" rx="12"/>
+    <rect x="49" y="121" width="222" height="27" rx="5" data-temperature="housing_c" opacity=".60"/>
+    <g data-temperature="battery_c" stroke="#c5e2e3" stroke-width="1.2">
+      <rect x="60" y="48" width="44" height="66" rx="5"/><rect x="112" y="48" width="44" height="66" rx="5"/>
+      <rect x="164" y="48" width="44" height="66" rx="5"/><rect x="216" y="48" width="44" height="66" rx="5"/>
+    </g>
+    <path d="M69 62h26m-26 9h26m-26 9h26m-26 9h26m-26 9h26m26-36h26m-26 9h26m-26 9h26m-26 9h26m-26 9h26m26-36h26m-26 9h26m-26 9h26m-26 9h26m-26 9h26m26-36h26m-26 9h26m-26 9h26m-26 9h26m-26 9h26" fill="none" stroke="#23424d" stroke-opacity=".55"/>
+    <g data-closeup-heat="battery_to_housing_w" data-direction="none" class="detail-heat">
+      <path class="detail-heat-track" d="M82 91v46m52-46v46m52-46v46m52-46v46"/>
+      <path class="detail-heat-pulse" d="M82 91v46m52-46v46m52-46v46m52-46v46"/>
+    </g>
+    <text x="54" y="28">Battery modules</text><text x="265" y="172" text-anchor="end">Housing</text>
+  </g>
+
+  <g data-closeup="plate" data-description="Coolant moves through the plate channel. The amber arrows reverse when heat flows from the coolant into the plate." class="svg-hidden">
+    <rect class="detail-shell" x="48" y="43" width="224" height="108" rx="14"/>
+    <rect x="55" y="50" width="210" height="94" rx="9" data-temperature="plate_c" opacity=".27"/>
+    <path class="detail-guide" d="M63 59h195M63 137h195m-197-84 5 5m195-5-5 5m-195 81 5-5m195 5-5-5"/>
+    <use href="#detail-plate-loop" class="detail-channel" data-temperature="plate_out_c"/>
+    <use href="#detail-plate-loop" class="detail-water"/>
+    <g data-closeup-heat="plate_to_coolant_w" data-direction="none" class="detail-heat">
+      <path class="detail-heat-track" d="M116 48v22m45 86v-27m47-81v22"/>
+      <path class="detail-heat-pulse" d="M116 48v22m45 86v-27m47-81v22"/>
+    </g>
+    <text x="25" y="64">Inlet</text><text x="249" y="142">Outlet</text>
+  </g>
+</svg>
